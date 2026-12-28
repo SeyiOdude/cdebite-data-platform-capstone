@@ -1,0 +1,272 @@
+version: 2
+models:
+- name: fact_orders
+  description: One order; reconciled amounts, revenue, delivery and marketing context.
+  config:
+    materialized: table
+    schema: marts
+  columns:
+  - name: order_id
+    data_tests:
+    - not_null
+    - unique
+  - name: user_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_customer')
+          field: user_id
+  - name: restaurant_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_restaurant')
+          field: restaurant_id
+  - name: courier_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_courier')
+          field: courier_id
+  - name: contract_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_restaurant_contract')
+          field: contract_id
+  - name: campaign_promo_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_campaign')
+          field: campaign_promo_id
+  - name: restaurant_city_key
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_city')
+          field: city_key
+  - name: order_date
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_date')
+          field: calendar_date
+  - name: delivered_date
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_date')
+          field: calendar_date
+  - name: cancelled_date
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_date')
+          field: calendar_date
+- name: fact_order_items
+  description: One staged order item.
+  config:
+    materialized: table
+    schema: marts
+  columns:
+  - name: order_item_id
+    data_tests:
+    - not_null
+    - unique
+  - name: order_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('fact_orders')
+          field: order_id
+  - name: item_created_date
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_date')
+          field: calendar_date
+- name: fact_payment_attempts
+  description: One staged payment attempt.
+  config:
+    materialized: table
+    schema: marts
+  columns:
+  - name: payment_id
+    data_tests:
+    - not_null
+    - unique
+  - name: order_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('fact_orders')
+          field: order_id
+  - name: payment_date
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_date')
+          field: calendar_date
+- name: fact_support_tickets
+  description: One ticket, including unmatched order references.
+  config:
+    materialized: table
+    schema: marts
+  columns:
+  - name: ticket_id
+    data_tests:
+    - not_null
+    - unique
+  - name: linked_order_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('fact_orders')
+          field: order_id
+  - name: ticket_date
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_date')
+          field: calendar_date
+- name: fact_courier_shifts
+  description: One shift, scheduled cost and allocation.
+  config:
+    materialized: table
+    schema: marts
+  columns:
+  - name: shift_id
+    data_tests:
+    - not_null
+    - unique
+  - name: courier_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_courier')
+          field: courier_id
+  - name: shift_city_key
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_city')
+          field: city_key
+  - name: shift_start_date
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_date')
+          field: calendar_date
+  - name: shift_end_date
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_date')
+          field: calendar_date
+- name: fact_delivery_stages
+  description: One order-stage observation.
+  config:
+    materialized: table
+    schema: marts
+  columns:
+  - name: delivery_stage_key
+    data_tests:
+    - not_null
+    - unique
+  - name: order_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('fact_orders')
+          field: order_id
+  - name: stage_name
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_delivery_stage')
+          field: stage_name
+- name: fact_customer_sessions
+  description: One customer-session composite key.
+  config:
+    materialized: table
+    schema: marts
+  columns:
+  - name: customer_session_key
+    data_tests:
+    - not_null
+    - unique
+  - name: user_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_customer')
+          field: user_id
+  - name: session_date
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_date')
+          field: calendar_date
+  - name: session_city_key
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_city')
+          field: city_key
+- name: fact_campaign_participation
+  description: One customer-campaign first participation.
+  config:
+    materialized: table
+    schema: marts
+  columns:
+  - name: campaign_participation_key
+    data_tests:
+    - not_null
+    - unique
+  - name: user_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_customer')
+          field: user_id
+  - name: campaign_promo_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_campaign')
+          field: campaign_promo_id
+  - name: index_order_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('fact_orders')
+          field: order_id
+  - name: cohort_date
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_date')
+          field: calendar_date
+- name: fact_courier_city_hour
+  description: One city and demand-hour combination.
+  config:
+    materialized: table
+    schema: marts
+  columns:
+  - name: city_hour_key
+    data_tests:
+    - not_null
+    - unique
+  - name: city_key
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_city')
+          field: city_key
+  - name: demand_date
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_date')
+          field: calendar_date

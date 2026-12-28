@@ -1,0 +1,83 @@
+version: 2
+models:
+- name: int_order_promotion_attribution
+  description: One row per staged order; transactional promo evidence, event-only
+    and missing-code candidates are distinguished.
+  columns:
+  - name: order_id
+    data_tests:
+    - not_null
+    - unique
+  - name: attribution_status
+    data_tests:
+    - not_null
+- name: int_customer_order_history
+  description: One row per staged order; qualifying purchase sequence and first observed
+    purchase.
+  columns:
+  - name: order_id
+    data_tests:
+    - not_null
+    - unique
+  - name: purchase_status
+    data_tests:
+    - not_null
+- name: int_customer_campaign_participation
+  description: One row per customer and attributed campaign; first qualifying use
+    and observed 30-day repeat behaviour.
+  columns:
+  - name: user_id
+    data_tests:
+    - not_null
+  - name: campaign_promo_id
+    data_tests:
+    - not_null
+  - name: index_order_id
+    data_tests:
+    - not_null
+- name: int_campaign_retention
+  description: One row per campaign, first-use cohort date, and observed customer
+    type. Mature rates exclude incomplete windows.
+  columns:
+  - name: campaign_promo_id
+    data_tests:
+    - not_null
+  - name: cohort_date
+    data_tests:
+    - not_null
+  - name: customer_type
+    data_tests:
+    - not_null
+- name: int_customer_sessions
+  description: One row per user_id + session_id. Observed first-to-last event duration.
+  columns:
+  - name: user_id
+    data_tests:
+    - not_null
+  - name: session_id
+    data_tests:
+    - not_null
+- name: int_session_funnel
+  description: One row per user_id + session_id. Strict chronological stages and verified
+    order link.
+  columns:
+  - name: user_id
+    data_tests:
+    - not_null
+  - name: session_id
+    data_tests:
+    - not_null
+  - name: funnel_status
+    data_tests:
+    - not_null
+- name: int_session_funnel_summary
+  description: One row for all sessions plus one row per session start date. Distinct
+    customers are not additive over dates.
+  columns:
+  - name: summary_key
+    data_tests:
+    - not_null
+    - unique
+  - name: report_scope
+    data_tests:
+    - not_null

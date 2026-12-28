@@ -1,0 +1,116 @@
+version: 2
+models:
+- name: dim_customer
+  description: 'Current customer: one user_id, with no contact PII.'
+  config:
+    materialized: table
+    schema: marts
+  columns:
+  - name: user_id
+    data_tests:
+    - not_null
+    - unique
+  - name: home_city_key
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_city')
+          field: city_key
+- name: dim_restaurant
+  description: 'Current restaurant: one restaurant_id.'
+  config:
+    materialized: table
+    schema: marts
+  columns:
+  - name: restaurant_id
+    data_tests:
+    - not_null
+    - unique
+  - name: restaurant_city_key
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_city')
+          field: city_key
+- name: dim_courier
+  description: 'Current courier: one courier_id.'
+  config:
+    materialized: table
+    schema: marts
+  columns:
+  - name: courier_id
+    data_tests:
+    - not_null
+    - unique
+  - name: courier_home_city_key
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_city')
+          field: city_key
+- name: dim_campaign
+  description: One source campaign promotion ID.
+  config:
+    materialized: table
+    schema: marts
+  columns:
+  - name: campaign_promo_id
+    data_tests:
+    - not_null
+    - unique
+  - name: target_city_key
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_city')
+          field: city_key
+- name: dim_restaurant_contract
+  description: One historically effective source contract ID.
+  config:
+    materialized: table
+    schema: marts
+  columns:
+  - name: contract_id
+    data_tests:
+    - not_null
+    - unique
+  - name: restaurant_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_restaurant')
+          field: restaurant_id
+- name: dim_city
+  description: One normalized known city key.
+  config:
+    materialized: table
+    schema: marts
+  columns:
+  - name: city_key
+    data_tests:
+    - not_null
+    - unique
+- name: dim_delivery_stage
+  description: One named observed lifecycle stage.
+  config:
+    materialized: table
+    schema: marts
+  columns:
+  - name: stage_name
+    data_tests:
+    - not_null
+    - unique
+- name: dim_date
+  description: One calendar date over observed fact date range.
+  config:
+    materialized: table
+    schema: marts
+  columns:
+  - name: calendar_date
+    data_tests:
+    - not_null
+    - unique
+  - name: date_key
+    data_tests:
+    - unique
+    - not_null

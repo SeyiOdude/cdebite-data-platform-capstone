@@ -1,0 +1,50 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Secrets
+.env
+.env.*
+!.env.example
+secrets/
+service-account*.json
+*.pem
+*.key
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+crash.log
+
+# dbt
+target/
+dbt_packages/
+profiles.yml
+
+# Local data and logs
+data/
+logs/
+*.parquet
+
+# Local Redshift setup artifacts
+/cdebite_redshift_remaining_tables.zip
+/cdebite_redshift_sql_starter.zip
+
+# Generated schema inspection reports
+/checkers/redshift_schema_report.txt
+
+# Downloaded archives and Windows metadata
+/*.zip
+*:Zone.Identifier
+# Local development artifacts
+/extra/archives/
+/extra/profiling/
+/extra/patches/

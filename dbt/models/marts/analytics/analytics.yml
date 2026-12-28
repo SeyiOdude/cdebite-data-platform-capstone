@@ -1,0 +1,38 @@
+version: 2
+models:
+- name: mart_finance_snapshot
+  description: One available-snapshot estimated contribution; no double-counting across
+    fact grains.
+  config:
+    materialized: table
+    schema: marts
+  columns:
+  - name: reporting_scope
+    data_tests:
+    - not_null
+    - unique
+- name: mart_order_daily
+  description: One placement date, restaurant city and cuisine group.
+  config:
+    materialized: table
+    schema: marts
+- name: mart_delivery_stage_daily
+  description: One placement date, restaurant city, cuisine and stage.
+  config:
+    materialized: table
+    schema: marts
+- name: mart_campaign_retention
+  description: One campaign, first-use cohort date and observed customer type.
+  config:
+    materialized: table
+    schema: marts
+- name: mart_session_funnel
+  description: One all-snapshot row and one row per session date.
+  config:
+    materialized: table
+    schema: marts
+  columns:
+  - name: summary_key
+    data_tests:
+    - not_null
+    - unique

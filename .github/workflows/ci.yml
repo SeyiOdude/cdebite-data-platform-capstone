@@ -1,0 +1,43 @@
+# Continuous integration only: test the proposed repository contents.
+# This workflow must never publish images, assume AWS roles or run live jobs.
+name: CDEBite CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# The workflow only reads source code from GitHub.
+permissions:
+  contents: read
+
+# Stop superseded validations for the same PR or branch.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline-runtime:
+    name: Offline runtime validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout the tested revision
+        # actions/checkout v7.0.1, pinned to its verified upstream commit.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Build the locked CDEBite runtime
+        run: |
+          docker build -f docker/Dockerfile \
+            --build-arg UV_VERSION=0.12.17 \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag cdebite-runtime:ci .
+
+      - name: Smoke test and run offline regression suite
+        # The test script explicitly disables every container's network.
+        run: bash docker/run_ci_checks.sh cdebite-runtime:ci

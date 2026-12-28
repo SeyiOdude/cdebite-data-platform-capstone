@@ -1,0 +1,72 @@
+version: 2
+models:
+- name: int_delivery_timings
+  description: One row per staged order. Valid lifecycle durations, cancellation last-observed
+    stage, restaurant-context distance proxy.
+  columns:
+  - name: order_id
+    data_tests:
+    - not_null
+    - unique
+  - name: chronology_valid
+    data_tests:
+    - not_null
+- name: int_delivery_stage_observations
+  description: Four rows per staged order, one per measured lifecycle stage.
+  columns:
+  - name: order_id
+    data_tests:
+    - not_null
+  - name: stage_name
+    data_tests:
+    - not_null
+- name: int_delivery_benchmarks
+  description: One row per scoring week, benchmark scope and dimensional group and
+    stage. Trained solely on prior deliveries.
+  columns:
+  - name: benchmark_week
+    data_tests:
+    - not_null
+  - name: sample_count
+    data_tests:
+    - not_null
+  - name: p90_seconds
+    data_tests:
+    - not_null
+- name: int_delivery_anomalies
+  description: One row per order and measured stage; selected benchmark or explicit
+    missing history.
+  columns:
+  - name: order_id
+    data_tests:
+    - not_null
+  - name: stage_name
+    data_tests:
+    - not_null
+  - name: benchmark_status
+    data_tests:
+    - not_null
+- name: int_order_shift_coverage
+  description: One row per staged order; observed milestone intersections with the
+    recorded courier schedule.
+  columns:
+  - name: order_id
+    data_tests:
+    - not_null
+    - unique
+  - name: pickup_coverage_status
+    data_tests:
+    - not_null
+- name: int_courier_coverage_hourly
+  description: One row per order-bearing hour per restaurant city; demand and scheduled
+    supply aggregated separately.
+  columns:
+  - name: city_key
+    data_tests:
+    - not_null
+  - name: demand_hour
+    data_tests:
+    - not_null
+  - name: hourly_coverage_status
+    data_tests:
+    - not_null

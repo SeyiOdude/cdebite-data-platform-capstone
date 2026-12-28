@@ -1,0 +1,17 @@
+name: cdebite
+version: '1.0.0'
+config-version: 2
+
+profile: cdebite
+
+model-paths: ["models"]
+
+models:
+  cdebite:
+    staging:
+      +materialized: view
+      +schema: staging
+
+    intermediate:
+      +materialized: table
+      +schema: intermediate

@@ -1,0 +1,3 @@
+SELECT target_name,layer_name,dataset,registry_fingerprint,code_fingerprint,run_id,validated_at
+FROM control.dbt_layer_checkpoint
+ORDER BY target_name,layer_name,dataset;

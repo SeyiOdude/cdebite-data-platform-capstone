@@ -1,0 +1,88 @@
+version: 2
+
+# Logical source names describe the upstream systems. All tables are
+# physically stored in the same Redshift raw_data schema.
+sources:
+  - name: supabase
+    schema: raw_data
+    description: Raw operational records from the capstone Supabase database.
+    tables:
+      - name: couriers
+        description: Courier master data (snapshot).
+        columns:
+          - name: courier_id
+            data_tests: [not_null, unique]
+
+      - name: orders
+        description: Customer order records.
+        columns:
+          - name: order_id
+            data_tests: [not_null]
+
+      - name: order_items
+        description: Individual line items belonging to orders.
+        columns:
+          - name: order_item_id
+            data_tests: [not_null]
+
+      - name: payments
+        description: Order payment attempts and statuses.
+        columns:
+          - name: payment_id
+            data_tests: [not_null]
+
+      - name: restaurants
+        description: Restaurant master records, potentially including multiple versions.
+        columns:
+          - name: restaurant_id
+            data_tests: [not_null]
+
+      - name: users
+        description: Customer account records.
+        columns:
+          - name: user_id
+            data_tests: [not_null]
+
+  - name: google_sheets
+    schema: raw_data
+    description: Static capstone reference and business operations datasets.
+    tables:
+      - name: courier_shifts_incentives
+        description: Courier shifts and associated incentive rates.
+        columns:
+          - name: shift_id
+            data_tests: [not_null, unique]
+
+      - name: marketing_campaigns_promos
+        description: Marketing campaigns and promotion rules.
+        columns:
+          - name: campaign_promo_id
+            data_tests: [not_null, unique]
+
+      - name: restaurant_commission_contracts
+        description: Commission agreements and their effective periods.
+        columns:
+          - name: contract_id
+            data_tests: [not_null, unique]
+
+      - name: support_refunds_disputes
+        description: Support tickets, disputes and refund records.
+        columns:
+          - name: ticket_id
+            data_tests: [not_null, unique]
+
+  - name: telemetry
+    schema: raw_data
+    description: Raw application events and driver location pings from S3.
+    tables:
+      - name: app_events
+        description: Customer application interaction events.
+        columns:
+          - name: event_id
+            data_tests: [not_null]
+
+      - name: driver_gps_pings
+        description: Courier location and device observations.
+        columns:
+          - name: ping_id
+            data_tests: [not_null]

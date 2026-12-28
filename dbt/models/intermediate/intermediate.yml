@@ -1,0 +1,154 @@
+version: 2
+
+models:
+  - name: int_order_item_totals
+    description: "One row per order with item lines. Summarize item quantity and line totals."
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: item_line_count
+        data_tests: [not_null]
+      - name: item_quantity
+        data_tests: [not_null]
+      - name: item_line_total
+        data_tests: [not_null]
+
+  - name: int_order_payment_totals
+    description: "One row per order with payment attempts. Preserve attempt outcomes and sum recorded successful payments only within a single currency."
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: payment_attempt_count
+        data_tests: [not_null]
+      - name: succeeded_payment_count
+        data_tests: [not_null]
+      - name: failed_payment_count
+        data_tests: [not_null]
+      - name: payment_currency_count
+        data_tests: [not_null]
+
+  - name: int_order_refund_totals
+    description: "One row per referenced order ID, including unmatched support tickets. Approval does not imply disbursement."
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - unique
+      - name: support_ticket_count
+        data_tests: [not_null]
+      - name: approved_ticket_count
+        data_tests: [not_null]
+      - name: pending_ticket_count
+        data_tests: [not_null]
+      - name: approved_refund_amount
+        data_tests: [not_null]
+      - name: pending_refund_amount
+        data_tests: [not_null]
+      - name: has_matching_order
+        data_tests: [not_null]
+
+  - name: int_order_contract_match
+    description: "One row per order with applicable contract candidates on placement date. Multiple matches remain unresolved."
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: contract_match_count
+        data_tests: [not_null]
+      - name: contract_match_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["no_contract","unique_candidate","ambiguous_contract"]
+      - name: contract_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_restaurant_commission_contracts')
+                field: contract_id
+
+  - name: int_order_promo_match
+    description: "One row per order with promotion-code and contextual candidates. Context uses restaurant city as a proxy, not verified eligibility."
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: promo_code_match_count
+        data_tests: [not_null]
+      - name: promo_context_match_count
+        data_tests: [not_null]
+      - name: promo_match_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["no_promo","unknown_code","no_context_match","unique_candidate","ambiguous_context"]
+      - name: campaign_promo_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_marketing_campaigns_promos')
+                field: campaign_promo_id
+
+  - name: int_order_reconciliation
+    description: "One row per staged order. Attach item, payment, refund, contract and promotion aggregates without multiplying order values."
+    columns:
+      - name: order_id
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: total_amount
+        data_tests: [not_null]
+      - name: item_line_count
+        data_tests: [not_null]
+      - name: payment_attempt_count
+        data_tests: [not_null]
+      - name: support_ticket_count
+        data_tests: [not_null]
+      - name: contract_match_count
+        data_tests: [not_null]
+      - name: promo_code_match_count
+        data_tests: [not_null]
+      - name: contract_match_status
+        data_tests: [not_null]
+      - name: promo_match_status
+        data_tests: [not_null]
+      - name: item_reconciliation_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["no_items","match_within_cent","items_below_subtotal","items_above_subtotal"]
+      - name: payment_reconciliation_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["no_attempt","currency_not_comparable","no_success","match_within_cent","recorded_below_total","recorded_above_total"]

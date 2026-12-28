@@ -1,0 +1,15 @@
+cdebite:
+  target: dev
+  outputs:
+    dev:
+      type: redshift
+      method: database
+      host: "{{ env_var('DBT_REDSHIFT_HOST') }}"
+      port: "{{ env_var('DBT_REDSHIFT_PORT', '15439') | int }}"
+      dbname: cdebite
+      user: "{{ env_var('DBT_REDSHIFT_USER') }}"
+      password: "{{ env_var('DBT_ENV_SECRET_REDSHIFT_PASSWORD') }}"
+      schema: dbt_dev
+      threads: 2
+      sslmode: verify-full
+      connect_timeout: 120
